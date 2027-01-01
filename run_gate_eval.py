@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Development eval for the engine's tool gate (NOVO_TOOL_GATE).
+"""Eval for the engine's tool gate (NOVO_TOOL_GATE).
 
 Runs every case through tool_search.search() with the gate off, then several
 times with it on, because a model's answers can vary between calls. Scores both with a stricter rule than run_eval_local.py: a no-tool case
 passes only if nothing outside the engine's always-included whitelist comes
-back. Every case here has been seen, so these are development numbers and must
-not be reported as held-out results.
+back. Every case in this repository has been seen, so by default these are
+development numbers and must not be reported as held-out results.
+
+--held-out is for the single final run on questions nobody tuned against. It
+makes one pass, records a sha256 of the questions file, refuses this
+repository's seen cases, and won't overwrite an earlier result.
 
 Prints case ids, never the messages, so logs are safe to publish.
 
@@ -15,6 +19,7 @@ Prints case ids, never the messages, so logs are safe to publish.
 import argparse
 import asyncio
 import datetime
+import hashlib
 import json
 import os
 import statistics
@@ -30,6 +35,8 @@ from novomcp.mcp import tool_search as ts
 TOP_K = 10
 CONCURRENCY = 4
 SECONDS_BETWEEN_STARTS = 0.2  # stays under typical provider rate limits
+SEEN_FILES = ("eval-set.yaml", "gate-dev-cases.yaml")
+RELEASE_BAR = {"no_tool_cases_passed": 0.90, "expected_tools_found": 0.95}
 MAX_NOT_RUN = 0.02  # above this share, the result doesn't describe the gate
 
 
@@ -76,7 +83,7 @@ async def run(cases, gate):
         meta = result["_meta"]
         g = meta.get("gate", {})
         return {
-            "id": case["id"], "file": case["file"], "category": case["category"],
+            "id": case["id"], "file": case["file"], "category": case.get("category", "uncategorized"),
             "expected": len(expected), "found": len(expected & names),
             "missing": sorted(expected - names),
             "extra": len(names - ts.CORE_WHITELIST),
@@ -144,6 +151,39 @@ def embedding_info(index):
             "dimensions": int(index.embeddings.shape[1])}
 
 
+def engine_is_modified():
+    try:
+        return bool(subprocess.check_output(
+            ["git", "-C", str(SRC), "status", "--porcelain", "--", "."], text=True
+        ).strip())
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def check_held_out(args):
+    """Refuse a held-out run that couldn't be defended afterwards."""
+    if not args.files or not args.out:
+        sys.exit("--held-out needs the questions file and --out")
+    if args.repeats not in (None, 1):
+        sys.exit("--held-out makes exactly one pass")
+    if args.allow_no_gate:
+        sys.exit("--held-out can't be combined with --allow-no-gate")
+    if Path(args.out).exists():
+        sys.exit(f"{args.out} already exists. The held-out set runs once.")
+    here = Path(__file__).resolve().parent
+    seen_ids, seen_queries = set(), set()
+    for name in SEEN_FILES:
+        for case in yaml.safe_load(open(here / name))["cases"]:
+            seen_ids.add(case["id"])
+            seen_queries.add(" ".join(case["query"].lower().split()))
+    for path in args.files:
+        for case in yaml.safe_load(open(path))["cases"]:
+            if case["id"] in seen_ids or " ".join(case["query"].lower().split()) in seen_queries:
+                sys.exit(f"{case['id']} is already in this repository, so it isn't held out")
+    if engine_commit() is None or engine_is_modified() is not False:
+        sys.exit("the engine must be a git checkout with no uncommitted changes")
+
+
 def engine_commit():
     try:
         return subprocess.check_output(
@@ -155,14 +195,21 @@ def engine_commit():
 
 async def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("files", nargs="*", default=["eval-set.yaml", "gate-dev-cases.yaml"])
+    ap.add_argument("files", nargs="*", help="case files (default: this repository's)")
+    ap.add_argument("--held-out", action="store_true",
+                    help="the single final run: one pass, labelled and fingerprinted")
     ap.add_argument("--price-in", type=float, default=0.10, help="USD per 1M input tokens")
     ap.add_argument("--price-out", type=float, default=0.50, help="USD per 1M output tokens")
-    ap.add_argument("--repeats", type=int, default=3, help="passes with the gate on")
+    ap.add_argument("--repeats", type=int, help="passes with the gate on (default 3)")
     ap.add_argument("--out", help="write the full result as JSON")
     ap.add_argument("--allow-no-gate", action="store_true",
                     help="don't fail when the gate never ran (offline check)")
     args = ap.parse_args()
+    if args.held_out:
+        check_held_out(args)
+        args.repeats = 1
+    args.files = args.files or list(SEEN_FILES)
+    args.repeats = 3 if args.repeats is None else args.repeats
 
     await ts.build_index()
     index = ts.get_index()
@@ -177,7 +224,8 @@ async def main():
     gate = gate_cost(on, args.price_in, args.price_out)
 
     report = {
-        "kind": "development, not held out",
+        "kind": "held out" if args.held_out else "development, not held out",
+        "files_sha256": {Path(f).name: hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in args.files},
         "date": datetime.date.today().isoformat(),
         "engine_commit": engine_commit(),
         "catalog_tools": index.size,
@@ -193,6 +241,16 @@ async def main():
             for f in sorted({c["file"] for c in cases})
         },
     }
+    not_run = gate["cases"] - gate["ran"]
+    valid = not_run <= MAX_NOT_RUN * gate["cases"]
+    if args.held_out:
+        scores = report["overall"]["gate_on"][0]
+        report["valid"] = valid
+        report["release_bar"] = {
+            name: {"needed": bar, "score": round(got / total, 4) if total else None,
+                   "met": bool(valid and total and got / total >= bar)}
+            for name, bar in RELEASE_BAR.items() for got, total in [scores[name]]
+        }
     print(json.dumps(report, indent=2))
 
     def show(title, keep, detail):
@@ -212,7 +270,7 @@ async def main():
 
     if args.out:
         Path(args.out).write_text(json.dumps({**report, "cases_gate_on": on}, indent=2) + "\n")
-    if gate["cases"] - gate["ran"] > MAX_NOT_RUN * gate["cases"] and not args.allow_no_gate:
+    if not valid and not args.allow_no_gate:
         sys.exit(f"\nINVALID: the gate ran on only {gate['ran']} of {gate['cases']} calls. "
                  f"Don't use these numbers. Not run: {gate['not_run']}")
 

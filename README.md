@@ -139,6 +139,17 @@ still differ slightly, because model answers vary. In a fork, the manual
 `tool-gate development eval` workflow does the same with your own
 `ANTHROPIC_API_KEY` and `COHERE_API_KEY` repository secrets.
 
+The final test uses questions kept outside this repository until it has run:
+
+```bash
+python run_gate_eval.py --held-out /path/to/questions.yaml --out held-out-result.json
+```
+
+It makes one pass and checks the release bar: at least 90% of no-tool cases
+return no tool, and at least 95% of expected tools are found. The result records
+the questions file's sha256, so the questions published afterwards can be shown
+to be the ones that ran.
+
 ## What is not measured here
 
 **Latency.** The in-process runners skip the network hop. A published query
