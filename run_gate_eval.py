@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Development eval for the engine's tool gate (NOVO_TOOL_GATE).
+
+Runs every case twice through tool_search.search(), with the gate off and on,
+and scores both with a stricter rule than run_eval_local.py: a no-tool case
+passes only if nothing outside the engine's always-included whitelist comes
+back. Every case here has been seen, so these are development numbers and must
+not be reported as held-out results.
+
+Prints case ids, never the messages, so logs are safe to publish.
+
+  ANTHROPIC_API_KEY=... EMBEDDING_PROVIDER=cohere COHERE_API_KEY=... \
+      python run_gate_eval.py
+"""
+import argparse
+import asyncio
+import datetime
+import json
+import os
+import statistics
+import subprocess
+import sys
+from pathlib import Path
+
+SRC = Path(os.environ.get("NOVOMCP_SRC", str(Path.home() / "dev/novomcp/orchestrator/src")))
+sys.path.insert(0, str(SRC))
+import yaml
+from novomcp.mcp import tool_search as ts
+
+TOP_K = 10
+
+
+def load_cases(paths):
+    cases = []
+    for path in paths:
+        for case in yaml.safe_load(open(path))["cases"]:
+            cases.append({**case, "file": Path(path).name})
+    ids = [c["id"] for c in cases]
+    if len(ids) != len(set(ids)):
+        sys.exit("duplicate case ids")
+    known = {t.name for t in ts.get_index().tools}
+    unknown = {(c["id"], n) for c in cases for n in c.get("expected") or [] if n not in known}
+    if unknown:
+        sys.exit(f"cases expect tools that are not in the catalog: {sorted(unknown)}")
+    return cases
+
+
+async def run(cases, gate):
+    os.environ["NOVO_TOOL_GATE"] = "on" if gate else "off"
+    rows = []
+    for case in cases:
+        result = await ts.search(case["query"], top_k=TOP_K)
+        names = {t["name"] for t in result["tools"]}
+        expected = set(case.get("expected") or [])
+        meta = result["_meta"]
+        g = meta.get("gate", {})
+        rows.append({
+            "id": case["id"], "file": case["file"], "category": case["category"],
+            "expected": len(expected), "found": len(expected & names),
+            "missing": sorted(expected - names),
+            "extra": len(names - ts.CORE_WHITELIST),
+            "blocked": g.get("label") in ("question", "out_of_scope"),
+            "mode": meta["mode"], "gate": g,
+        })
+    return rows
+
+
+def summarize(rows):
+    real = [r for r in rows if r["expected"]]
+    none = [r for r in rows if not r["expected"]]
+    return {
+        "expected_tools_found": [sum(r["found"] for r in real), sum(r["expected"] for r in real)],
+        "no_tool_cases_passed": [sum(r["extra"] == 0 for r in none), len(none)],
+        "real_requests_blocked": [sum(r["blocked"] for r in real), len(real)],
+    }
+
+
+def gate_cost(rows, price_in, price_out):
+    gates = [r["gate"] for r in rows]
+    ran = [g for g in gates if g.get("status") == "ran"]
+    timed = sorted(g["duration_ms"] for g in gates if g.get("duration_ms") is not None)
+    used = [g["tokens"] for g in gates if (g.get("tokens") or {}).get("input") is not None]
+    out = {"ran": len(ran), "cases": len(gates), "not_run": {}}
+    for g in gates:
+        if g.get("status") != "ran":
+            key = f"{g.get('status')}:{g.get('reason')}"
+            out["not_run"][key] = out["not_run"].get(key, 0) + 1
+    if timed:
+        out["added_ms_median"] = round(statistics.median(timed))
+        out["added_ms_p95"] = timed[min(len(timed) - 1, int(len(timed) * 0.95))]
+    if used:
+        tin = statistics.mean(t["input"] for t in used)
+        tout = statistics.mean(t["output"] or 0 for t in used)
+        out["mean_tokens"] = {"input": round(tin), "output": round(tout)}
+        out["usd_per_1000_messages"] = round((tin * price_in + tout * price_out) / 1000, 4)
+    if ran:
+        out["provider"], out["model"] = ran[0].get("provider"), ran[0].get("model")
+    return out
+
+
+def engine_commit():
+    try:
+        return subprocess.check_output(
+            ["git", "-C", str(SRC), "rev-parse", "--short", "HEAD"], text=True
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+async def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("files", nargs="*", default=["eval-set.yaml", "gate-dev-cases.yaml"])
+    ap.add_argument("--price-in", type=float, default=0.10, help="USD per 1M input tokens")
+    ap.add_argument("--price-out", type=float, default=0.50, help="USD per 1M output tokens")
+    ap.add_argument("--out", help="write the full result as JSON")
+    ap.add_argument("--allow-no-gate", action="store_true",
+                    help="don't fail when the gate never ran (offline check)")
+    args = ap.parse_args()
+
+    await ts.build_index()
+    index = ts.get_index()
+    cases = load_cases(args.files)
+    off = await run(cases, gate=False)
+    on = await run(cases, gate=True)
+    gate = gate_cost(on, args.price_in, args.price_out)
+
+    report = {
+        "kind": "development, not held out",
+        "date": datetime.date.today().isoformat(),
+        "engine_commit": engine_commit(),
+        "catalog_tools": index.size,
+        "search_modes": sorted({r["mode"] for r in off}),
+        "embedding_provider": None if index.embedding_fallback else os.getenv("EMBEDDING_PROVIDER", "auto"),
+        "prices_usd_per_million": {"input": args.price_in, "output": args.price_out},
+        "gate": gate,
+        "overall": {"gate_off": summarize(off), "gate_on": summarize(on)},
+        "by_file": {
+            f: {"gate_off": summarize([r for r in off if r["file"] == f]),
+                "gate_on": summarize([r for r in on if r["file"] == f])}
+            for f in sorted({c["file"] for c in cases})
+        },
+    }
+    print(json.dumps(report, indent=2))
+
+    print("\nReal requests blocked:")
+    for r in on:
+        if r["expected"] and r["blocked"]:
+            print(f"  {r['id']}: {r['gate']['label']}")
+    print("No-tool cases that still returned tools:")
+    for r in on:
+        if not r["expected"] and r["extra"]:
+            print(f"  {r['id']}: {r['gate'].get('label') or r['gate'].get('reason')}")
+    print("Expected tools missed without being blocked:")
+    for r in on:
+        if r["missing"] and not r["blocked"]:
+            print(f"  {r['id']}: {r['missing']}")
+
+    if args.out:
+        Path(args.out).write_text(json.dumps({**report, "cases_gate_on": on}, indent=2) + "\n")
+    if not gate["ran"] and not args.allow_no_gate:
+        sys.exit("\nThe gate never ran, so this measured nothing. Check the provider key.")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

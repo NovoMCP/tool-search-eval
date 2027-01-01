@@ -109,6 +109,19 @@ drops below the `ship_gate_recall_at_10` declared in the eval set. Abstention
 is printed but not gated: keyword mode passes most negatives by coincidence,
 and a threshold on a coincidence is not a regression test.
 
+## Developing the tool gate
+
+`run_gate_eval.py` tests the engine's optional tool gate (`NOVO_TOOL_GATE`),
+which decides whether a message needs a tool before search runs. It uses every
+case in `eval-set.yaml` plus `gate-dev-cases.yaml`. All of them have been seen,
+so its numbers are for development and are never held-out results.
+
+Its score is stricter than the one above: a no-tool case passes only if nothing
+outside the always-included whitelist comes back. It also counts real requests
+the gate blocked, the time it added and its cost. The `tool-gate development
+eval` workflow runs it with the repository's `ANTHROPIC_API_KEY` and
+`COHERE_API_KEY` secrets.
+
 ## What is not measured here
 
 **Latency.** The in-process runners skip the network hop. A published query
