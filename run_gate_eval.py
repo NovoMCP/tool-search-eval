@@ -126,6 +126,24 @@ def gate_cost(rows, price_in, price_out):
     return out
 
 
+def embedding_info(index):
+    """Name the embedding model, using the engine's own selection order."""
+    if index.embedding_fallback:
+        return None
+    provider = (os.getenv("EMBEDDING_PROVIDER") or "").lower()
+    if not provider:
+        provider = ("openai" if os.getenv("OPENAI_API_KEY")
+                    else "azure" if os.getenv("AZURE_OPENAI_API_KEY") and os.getenv("AZURE_OPENAI_ENDPOINT")
+                    else "cohere")
+    variable, default = {
+        "openai": ("OPENAI_EMBEDDING_MODEL", "text-embedding-3-large"),
+        "azure": ("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-embedding-3-large"),
+        "cohere": ("COHERE_EMBED_MODEL", "embed-english-v3.0"),
+    }[provider]
+    return {"provider": provider, "model": os.getenv(variable, default),
+            "dimensions": int(index.embeddings.shape[1])}
+
+
 def engine_commit():
     try:
         return subprocess.check_output(
@@ -165,7 +183,7 @@ async def main():
         "catalog_tools": index.size,
         "search_modes": modes,
         "gate_on_passes": args.repeats,
-        "embedding_provider": None if index.embedding_fallback else os.getenv("EMBEDDING_PROVIDER", "auto"),
+        "embedding": embedding_info(index),
         "prices_usd_per_million": {"input": args.price_in, "output": args.price_out},
         "gate": gate,
         "overall": {"gate_off": summarize(off), "gate_on": [summarize(p) for p in passes]},
