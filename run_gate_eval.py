@@ -28,7 +28,9 @@ import yaml
 from novomcp.mcp import tool_search as ts
 
 TOP_K = 10
-CONCURRENCY = 6
+CONCURRENCY = 4
+SECONDS_BETWEEN_STARTS = 0.2  # stays under typical provider rate limits
+MAX_NOT_RUN = 0.02  # above this share, the result doesn't describe the gate
 
 
 def load_cases(paths):
@@ -65,7 +67,8 @@ async def run(cases, gate):
     os.environ["NOVO_TOOL_GATE"] = "on" if gate else "off"
     limit = asyncio.Semaphore(CONCURRENCY)
 
-    async def one(case):
+    async def one(i, case):
+        await asyncio.sleep(i * SECONDS_BETWEEN_STARTS if gate else 0)
         async with limit:
             result = await ts.search(case["query"], top_k=TOP_K)
         names = {t["name"] for t in result["tools"]}
@@ -81,7 +84,7 @@ async def run(cases, gate):
             "mode": meta["mode"], "gate": g,
         }
 
-    return await asyncio.gather(*(one(c) for c in cases))
+    return await asyncio.gather(*(one(i, c) for i, c in enumerate(cases)))
 
 
 def summarize(rows):
@@ -111,7 +114,13 @@ def gate_cost(rows, price_in, price_out):
         tin = statistics.mean(t["input"] for t in used)
         tout = statistics.mean(t["output"] or 0 for t in used)
         out["mean_tokens"] = {"input": round(tin), "output": round(tout)}
-        out["usd_per_1000_messages"] = round((tin * price_in + tout * price_out) / 1000, 4)
+        out["usd_per_1000_messages_uncached"] = round((tin * price_in + tout * price_out) / 1000, 4)
+        read = statistics.mean(t.get("cache_read") or 0 for t in used)
+        write = statistics.mean(t.get("cache_write") or 0 for t in used)
+        # Anthropic's rates: reads cost 0.1x input, 5-minute writes 1.25x.
+        billed = (tin - read - write) + 0.1 * read + 1.25 * write
+        out["mean_cached_input_tokens"] = round(read)
+        out["usd_per_1000_messages_this_run"] = round((billed * price_in + tout * price_out) / 1000, 4)
     if ran:
         out["provider"], out["model"] = ran[0].get("provider"), ran[0].get("model")
     return out
@@ -185,8 +194,9 @@ async def main():
 
     if args.out:
         Path(args.out).write_text(json.dumps({**report, "cases_gate_on": on}, indent=2) + "\n")
-    if not gate["ran"] and not args.allow_no_gate:
-        sys.exit("\nThe gate never ran, so this measured nothing. Check the provider key.")
+    if gate["cases"] - gate["ran"] > MAX_NOT_RUN * gate["cases"] and not args.allow_no_gate:
+        sys.exit(f"\nINVALID: the gate ran on only {gate['ran']} of {gate['cases']} calls. "
+                 f"Don't use these numbers. Not run: {gate['not_run']}")
 
 
 if __name__ == "__main__":
