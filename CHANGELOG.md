@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01 — tool gate development eval
+
+- `run_gate_eval.py`, `gate-dev-cases.yaml` (39 cases) and a manual workflow for
+  the engine's optional tool gate. `eval-set.yaml` is unchanged.
+- Development result in `results/2027-01-01-gate-dev.json`. It is **not** a
+  held-out result: the gate's prompt was adjusted on these cases.
+
 ## 2026-10-27 — first open baseline
 
 - Eval set frozen at 79 cases, sha256 `3097a7d2…`.
