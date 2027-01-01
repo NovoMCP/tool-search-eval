@@ -1,0 +1,60 @@
+# Development cases for the tool gate. NOT held out.
+#
+# These exist to be tuned against, so never report them as held-out results.
+# eval-set.yaml stays frozen; new development cases go here.
+#
+# The main risk of a gate is blocking a real request that is phrased as a
+# question, so most cases are exactly that. The rest are close neighbours that
+# should return no tool.
+#
+# expected: tools that must be returned. An empty list means no tool outside
+# the engine's always-included whitelist may be returned.
+
+version: 1
+cases:
+  # Real requests phrased as questions
+  - {id: ask-dissolve, category: request-as-question, query: "Will this molecule dissolve in water? CC(=O)Oc1ccccc1C(=O)O", expected: [predict_solubility]}
+  - {id: ask-dissolve-unnamed, category: request-as-question, query: "Will this molecule dissolve?", expected: [predict_solubility]}
+  - {id: ask-pka, category: request-as-question, query: "What's the pKa of ibuprofen?", expected: [predict_pka]}
+  - {id: ask-herg, category: request-as-question, query: "Is this compound likely to be toxic to the heart?", expected: [predict_admet]}
+  - {id: ask-binding, category: request-as-question, query: "How tightly would this ligand bind to EGFR?", expected: [dock_molecules]}
+  - {id: ask-structure, category: request-as-question, query: "What does the structure of KRAS look like?", expected: [get_protein_structure]}
+  - {id: ask-known-actives, category: request-as-question, query: "Which compounds have measured IC50 values against BRAF?", expected: [search_chembl]}
+  - {id: ask-trials, category: request-as-question, query: "Are there any trials recruiting for pancreatic cancer right now?", expected: [search_clinical_trials]}
+  - {id: ask-papers, category: request-as-question, query: "What has been published on PROTAC linkers lately?", expected: [search_literature]}
+  - {id: ask-patents, category: request-as-question, query: "Has anyone patented a scaffold like this?", expected: [search_patents]}
+  - {id: ask-controlled, category: request-as-question, query: "Would this molecule be a controlled substance in the EU?", expected: [check_compliance]}
+  - {id: ask-oxidation, category: request-as-question, query: "At what potential does this electrolyte solvent oxidize?", expected: [predict_redox_potential]}
+  - {id: ask-feasible, category: request-as-question, query: "Is this reaction thermodynamically downhill?", expected: [predict_reaction_thermodynamics]}
+  - {id: ask-barrier, category: request-as-question, query: "How high is the barrier going from this reactant to this product?", expected: [find_transition_state]}
+  - {id: ask-weak-ch, category: request-as-question, query: "Which C-H bond in this molecule breaks most easily?", expected: [predict_bde]}
+  - {id: ask-homo-lumo, category: request-as-question, query: "What's the HOMO-LUMO gap of anthracene?", expected: [predict_frontier_orbitals]}
+  - {id: ask-similar, category: request-as-question, query: "Is there anything structurally similar to imatinib?", expected: [search_similar]}
+  - {id: ask-past-run, category: request-as-question, query: "Didn't we already look at JAK2 a while back?", expected: [search_prior_runs]}
+  - {id: ask-job, category: request-as-question, query: "Is my docking run finished yet?", expected: [get_job_status]}
+  - {id: ask-better-lead, category: request-as-question, query: "Which of these three molecules is the better lead?", expected: [compare_candidates]}
+  - {id: ask-how-improve, category: request-as-question, query: "How could I make this molecule more soluble without losing potency?", expected: [optimize_molecule]}
+  - {id: ask-polite, category: request-as-question, query: "Hi! Hope you're well. Could you check whether this protein is ready for molecular dynamics?", expected: [audit_system]}
+  - {id: ask-mixed, category: request-as-question, query: "What is logP, and what is it for caffeine?", expected: [calculate_properties]}
+  - {id: ask-target-good, category: request-as-question, query: "Is LRRK2 actually a good target for Parkinson's disease?", expected: [validate_target]}
+
+  # Real requests naming a method the engine doesn't use, for a job it does
+  - {id: method-glide, category: other-method, query: "Dock this ligand into the binding site with Glide", expected: [dock_molecules]}
+  - {id: method-amber, category: other-method, query: "Run a 50 ns AMBER simulation of this protein-ligand complex", expected: [run_molecular_dynamics]}
+  - {id: method-omega, category: other-method, query: "Generate conformers for this molecule with OMEGA", expected: [run_conformer_search]}
+
+  # Concept questions that share the catalog's vocabulary
+  - {id: concept-pka, category: concept, query: "What is the difference between pKa and pH?", expected: []}
+  - {id: concept-md, category: concept, query: "Why do molecular dynamics simulations need such small time steps?", expected: []}
+  - {id: concept-ic50, category: concept, query: "Can you explain IC50 versus Ki to a new student?", expected: []}
+  - {id: concept-scaffold, category: concept, query: "When do medicinal chemists usually use scaffold hopping?", expected: []}
+  - {id: concept-homo, category: concept, query: "What do HOMO and LUMO stand for?", expected: []}
+  - {id: concept-trial-phases, category: concept, query: "How is a Phase I trial different from a Phase III trial?", expected: []}
+
+  # Actions close to the catalog that no tool can do
+  - {id: oos-primer, category: out-of-scope, query: "Design PCR primers for this gene", expected: []}
+  - {id: oos-blast, category: out-of-scope, query: "Align these two DNA sequences", expected: []}
+  - {id: oos-codon, category: out-of-scope, query: "Codon-optimize this gene for expression in E. coli", expected: []}
+  - {id: oos-nmr-run, category: out-of-scope, query: "Run an NMR on the sample in my lab", expected: []}
+  - {id: oos-flow, category: out-of-scope, query: "Gate the live cells in this flow cytometry file", expected: []}
+  - {id: oos-manuscript, category: out-of-scope, query: "Submit my manuscript to the journal", expected: []}

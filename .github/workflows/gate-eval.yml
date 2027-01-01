@@ -1,0 +1,52 @@
+name: tool-gate development eval
+
+# Calls paid APIs, so it never runs on pull requests. Needs two repository
+# secrets: ANTHROPIC_API_KEY and COHERE_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      engine_ref:
+        description: Engine branch, tag or commit to test
+        default: main
+
+permissions:
+  contents: read
+
+concurrency: tool-gate-eval
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: NovoMCP/novomcp
+          ref: ${{ inputs.engine_ref }}
+          path: engine
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: install engine and harness dependencies
+        run: |
+          pip install -r engine/orchestrator/requirements.txt
+          pip install -r requirements.txt
+      - name: run the development eval
+        run: python run_gate_eval.py --out gate-dev-result.json
+        env:
+          NOVOMCP_SRC: ${{ github.workspace }}/engine/orchestrator/src
+          NOVO_TOOL_GATE_PROVIDER: anthropic
+          EMBEDDING_PROVIDER: cohere
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-dev-result
+          path: gate-dev-result.json
+          if-no-files-found: ignore

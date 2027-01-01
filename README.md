@@ -109,6 +109,47 @@ drops below the `ship_gate_recall_at_10` declared in the eval set. Abstention
 is printed but not gated: keyword mode passes most negatives by coincidence,
 and a threshold on a coincidence is not a regression test.
 
+## Developing the tool gate
+
+`run_gate_eval.py` tests the engine's optional tool gate (`NOVO_TOOL_GATE`),
+which decides whether a message needs a tool before search runs. It uses every
+case in `eval-set.yaml` plus `gate-dev-cases.yaml`. All of them have been seen,
+so its numbers are for development and are never held-out results.
+
+Its score is stricter than the one above: a no-tool case passes only if nothing
+outside the always-included whitelist comes back. It also counts real requests
+the gate blocked, the time it added and its cost.
+
+To run it yourself, use your own keys and an engine checkout that includes the
+gate:
+
+```bash
+git clone https://github.com/NovoMCP/novomcp.git engine
+pip install -r engine/orchestrator/requirements.txt -r requirements.txt
+
+export NOVOMCP_SRC="$PWD/engine/orchestrator/src"
+export NOVO_TOOL_GATE_PROVIDER=anthropic ANTHROPIC_API_KEY=...
+export EMBEDDING_PROVIDER=cohere COHERE_API_KEY=...
+python run_gate_eval.py --out my-result.json
+```
+
+This calls paid APIs, billed to you. To compare with a published result, check
+out the engine commit in its file and use the same models and cases. Scores can
+still differ slightly, because model answers vary. In a fork, the manual
+`tool-gate development eval` workflow does the same with your own
+`ANTHROPIC_API_KEY` and `COHERE_API_KEY` repository secrets.
+
+The final test uses questions kept outside this repository until it has run:
+
+```bash
+python run_gate_eval.py --held-out /path/to/questions.yaml --out held-out-result.json
+```
+
+It makes one pass and checks the release bar: at least 90% of no-tool cases
+return no tool, and at least 95% of expected tools are found. The result records
+the questions file's sha256, so the questions published afterwards can be shown
+to be the ones that ran.
+
 ## What is not measured here
 
 **Latency.** The in-process runners skip the network hop. A published query
