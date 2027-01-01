@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Development eval for the engine's tool gate (NOVO_TOOL_GATE).
 
-Runs every case twice through tool_search.search(), with the gate off and on,
-and scores both with a stricter rule than run_eval_local.py: a no-tool case
+Runs every case through tool_search.search() with the gate off, then several
+times with it on, because a model's answers can vary between calls. Scores both with a stricter rule than run_eval_local.py: a no-tool case
 passes only if nothing outside the engine's always-included whitelist comes
 back. Every case here has been seen, so these are development numbers and must
 not be reported as held-out results.
@@ -28,6 +28,7 @@ import yaml
 from novomcp.mcp import tool_search as ts
 
 TOP_K = 10
+CONCURRENCY = 6
 
 
 def load_cases(paths):
@@ -45,24 +46,42 @@ def load_cases(paths):
     return cases
 
 
+def cache_query_embeddings():
+    """Embed each message once, so every pass ranks identical vectors."""
+    embed, cache = ts._embed_query, {}
+
+    async def cached(query):
+        if query not in cache:
+            vector = await embed(query)
+            if vector is None:
+                return None
+            cache[query] = vector
+        return cache[query]
+
+    ts._embed_query = cached
+
+
 async def run(cases, gate):
     os.environ["NOVO_TOOL_GATE"] = "on" if gate else "off"
-    rows = []
-    for case in cases:
-        result = await ts.search(case["query"], top_k=TOP_K)
+    limit = asyncio.Semaphore(CONCURRENCY)
+
+    async def one(case):
+        async with limit:
+            result = await ts.search(case["query"], top_k=TOP_K)
         names = {t["name"] for t in result["tools"]}
         expected = set(case.get("expected") or [])
         meta = result["_meta"]
         g = meta.get("gate", {})
-        rows.append({
+        return {
             "id": case["id"], "file": case["file"], "category": case["category"],
             "expected": len(expected), "found": len(expected & names),
             "missing": sorted(expected - names),
             "extra": len(names - ts.CORE_WHITELIST),
             "blocked": g.get("label") in ("question", "out_of_scope"),
             "mode": meta["mode"], "gate": g,
-        })
-    return rows
+        }
+
+    return await asyncio.gather(*(one(c) for c in cases))
 
 
 def summarize(rows):
@@ -112,6 +131,7 @@ async def main():
     ap.add_argument("files", nargs="*", default=["eval-set.yaml", "gate-dev-cases.yaml"])
     ap.add_argument("--price-in", type=float, default=0.10, help="USD per 1M input tokens")
     ap.add_argument("--price-out", type=float, default=0.50, help="USD per 1M output tokens")
+    ap.add_argument("--repeats", type=int, default=3, help="passes with the gate on")
     ap.add_argument("--out", help="write the full result as JSON")
     ap.add_argument("--allow-no-gate", action="store_true",
                     help="don't fail when the gate never ran (offline check)")
@@ -120,8 +140,13 @@ async def main():
     await ts.build_index()
     index = ts.get_index()
     cases = load_cases(args.files)
+    cache_query_embeddings()
     off = await run(cases, gate=False)
-    on = await run(cases, gate=True)
+    modes = sorted({r["mode"] for r in off})
+    if len(modes) > 1:
+        sys.exit(f"query embedding failed for some cases, so results would mix modes: {modes}")
+    passes = [await run(cases, gate=True) for _ in range(args.repeats)]
+    on = [r for p in passes for r in p]
     gate = gate_cost(on, args.price_in, args.price_out)
 
     report = {
@@ -129,31 +154,34 @@ async def main():
         "date": datetime.date.today().isoformat(),
         "engine_commit": engine_commit(),
         "catalog_tools": index.size,
-        "search_modes": sorted({r["mode"] for r in off}),
+        "search_modes": modes,
+        "gate_on_passes": args.repeats,
         "embedding_provider": None if index.embedding_fallback else os.getenv("EMBEDDING_PROVIDER", "auto"),
         "prices_usd_per_million": {"input": args.price_in, "output": args.price_out},
         "gate": gate,
-        "overall": {"gate_off": summarize(off), "gate_on": summarize(on)},
+        "overall": {"gate_off": summarize(off), "gate_on": [summarize(p) for p in passes]},
         "by_file": {
             f: {"gate_off": summarize([r for r in off if r["file"] == f]),
-                "gate_on": summarize([r for r in on if r["file"] == f])}
+                "gate_on": [summarize([r for r in p if r["file"] == f]) for p in passes]}
             for f in sorted({c["file"] for c in cases})
         },
     }
     print(json.dumps(report, indent=2))
 
-    print("\nReal requests blocked:")
-    for r in on:
-        if r["expected"] and r["blocked"]:
-            print(f"  {r['id']}: {r['gate']['label']}")
-    print("No-tool cases that still returned tools:")
-    for r in on:
-        if not r["expected"] and r["extra"]:
-            print(f"  {r['id']}: {r['gate'].get('label') or r['gate'].get('reason')}")
-    print("Expected tools missed without being blocked:")
-    for r in on:
-        if r["missing"] and not r["blocked"]:
-            print(f"  {r['id']}: {r['missing']}")
+    def show(title, keep, detail):
+        print(title)
+        hits = {}
+        for r in on:
+            if keep(r):
+                hits.setdefault(r["id"], []).append(detail(r))
+        for case_id, details in hits.items():
+            print(f"  {case_id} ({len(details)}/{args.repeats} passes): {', '.join(sorted(set(details)))}")
+
+    outcome = lambda r: r["gate"].get("label") or r["gate"].get("reason") or "?"
+    show("\nReal requests blocked:", lambda r: r["expected"] and r["blocked"], outcome)
+    show("No-tool cases that still returned tools:", lambda r: not r["expected"] and r["extra"], outcome)
+    show("Expected tools missed without being blocked:",
+         lambda r: r["missing"] and not r["blocked"], lambda r: " ".join(r["missing"]))
 
     if args.out:
         Path(args.out).write_text(json.dumps({**report, "cases_gate_on": on}, indent=2) + "\n")

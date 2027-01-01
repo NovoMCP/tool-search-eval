@@ -38,6 +38,11 @@ cases:
   - {id: ask-mixed, category: request-as-question, query: "What is logP, and what is it for caffeine?", expected: [calculate_properties]}
   - {id: ask-target-good, category: request-as-question, query: "Is LRRK2 actually a good target for Parkinson's disease?", expected: [validate_target]}
 
+  # Real requests naming a method the engine doesn't use, for a job it does
+  - {id: method-glide, category: other-method, query: "Dock this ligand into the binding site with Glide", expected: [dock_molecules]}
+  - {id: method-amber, category: other-method, query: "Run a 50 ns AMBER simulation of this protein-ligand complex", expected: [run_molecular_dynamics]}
+  - {id: method-omega, category: other-method, query: "Generate conformers for this molecule with OMEGA", expected: [run_conformer_search]}
+
   # Concept questions that share the catalog's vocabulary
   - {id: concept-pka, category: concept, query: "What is the difference between pKa and pH?", expected: []}
   - {id: concept-md, category: concept, query: "Why do molecular dynamics simulations need such small time steps?", expected: []}
