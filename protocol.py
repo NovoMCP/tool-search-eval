@@ -85,10 +85,10 @@ def score(idx, cases, qvecs, w, T, mode="hybrid"):
 
 
 async def main():
-    data = yaml.safe_load(open("eval-set-v3.yaml"))
+    data = yaml.safe_load(open("eval-set.yaml"))
     cases = data["cases"]
     dev, test = split(cases)
-    print(f"frozen sha256: {hashlib.sha256(open('eval-set-v3.yaml','rb').read()).hexdigest()[:16]}")
+    print(f"frozen sha256: {hashlib.sha256(open('eval-set.yaml','rb').read()).hexdigest()[:16]}")
     print(f"cases {len(cases)}  dev {len(dev)}  test {len(test)}")
 
     await ts.build_index()
