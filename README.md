@@ -58,8 +58,17 @@ the run was over.
 The questions were written by Claude and reviewed line by line by Ari Harrison
 against the tool catalog before the run.
 
-It passed, but tool finding landed exactly on the bar: one more miss would have
-failed it. With 40 requests, each one is worth 2.5 points.
+**Correction: this doesn't show that the gate meets the bar.** As run, tool
+finding landed exactly on 95%. But one of the 72 questions wasn't really unseen.
+`h-r-soluble` is a near-copy of the development question `ask-dissolve`,
+differing only by the word "SMILES", and the gate's own prompt uses *"will this
+molecule dissolve?"* as an example. Without it, 37 of 39 expected tools were
+found (94.9%), just under the bar. The no-tool score is unaffected. The table
+and the result file keep the original numbers, including the result file's
+`"met": true`.
+
+The check for seen questions only caught exact matches. `--held-out` now refuses
+near-copies too, and lists similar questions for a person to review.
 
 The two misses:
 
@@ -87,6 +96,9 @@ Claude wrote the questions in a session that hadn't seen the gate's code or prom
 draft header included, so its sha256 still matches the one in
 `results/2027-01-01-gate-held-out.json`, where it is named `questions.yaml`:
 `7f01e2c109100f2479d1c5bb5606b9a742b5897aac32e26b608b28087c335be2`.
+
+[`gate-held-out-cases.md`](gate-held-out-cases.md) is a readable version that
+shows what happened on each question. `render_held_out.py` generates it.
 
 These questions are now public, so they can't serve as a held-out test again.
 Any change to the gate needs a new set.

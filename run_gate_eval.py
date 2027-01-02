@@ -31,6 +31,7 @@ SRC = Path(os.environ.get("NOVOMCP_SRC", str(Path.home() / "dev/novomcp/orchestr
 sys.path.insert(0, str(SRC))
 import yaml
 from novomcp.mcp import tool_search as ts
+from near_duplicates import REFUSE, REVIEW, closest
 
 TOP_K = 10
 CONCURRENCY = 4
@@ -172,15 +173,21 @@ def check_held_out(args):
     if Path(args.out).exists():
         sys.exit(f"{args.out} already exists. The held-out set runs once.")
     here = Path(__file__).resolve().parent
-    seen_ids, seen_queries = set(), set()
+    seen_ids, seen_queries, seen = set(), set(), []
     for name in SEEN_FILES + USED_HELD_OUT_FILES:
         for case in yaml.safe_load(open(here / name))["cases"]:
+            seen.append(case)
             seen_ids.add(case["id"])
             seen_queries.add(" ".join(case["query"].lower().split()))
     for path in args.files:
         for case in yaml.safe_load(open(path))["cases"]:
             if case["id"] in seen_ids or " ".join(case["query"].lower().split()) in seen_queries:
                 sys.exit(f"{case['id']} is already in this repository, so it isn't held out")
+            score, nearest = closest(case, seen)
+            if score >= REFUSE:
+                sys.exit(f"{case['id']} is a near-copy of {nearest['id']}, so it isn't held out")
+            if score >= REVIEW:
+                print(f"review: {case['id']} is similar to {nearest['id']} ({score:.2f})", file=sys.stderr)
     if engine_commit() is None or engine_is_modified() is not False:
         sys.exit("the engine must be a git checkout with no uncommitted changes")
 

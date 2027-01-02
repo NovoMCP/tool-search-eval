@@ -1,8 +1,18 @@
 # Changelog
 
+## 2027-01-01 — correction to the tool gate held-out result
+
+- One of the 72 questions, `h-r-soluble`, was a near-copy of a development
+  question. Without it, 37 of 39 expected tools were found (94.9%), just under
+  the 95% bar, so the result doesn't show that the gate meets it.
+- `--held-out` now refuses near-copies, not only exact matches.
+- `gate-held-out-cases.md` shows each question with its result. CI fails if it
+  doesn't match its source.
+
 ## 2027-01-01 — tool gate held-out result
 
-- One run on 72 unseen questions: 32 of 32 no-tool cases passed and 38 of 40
+- One run on 72 questions, one of which was not really unseen (see the
+  correction above): 32 of 32 no-tool cases passed and 38 of 40
   expected tools found, against a bar of 90% and 95%. One real request was blocked.
 - Questions in `gate-held-out-cases.yaml`, full result in
   `results/2027-01-01-gate-held-out.json`.

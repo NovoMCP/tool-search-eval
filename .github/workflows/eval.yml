@@ -26,6 +26,10 @@ jobs:
         run: |
           pip install -r engine/orchestrator/requirements.txt
           pip install -r requirements.txt
+      - name: held-out page matches its source
+        run: python render_held_out.py --check
+      - name: near-duplicate check
+        run: python -m unittest test_near_duplicates
       - name: keyword-mode regression
         run: python run_eval_local.py eval-set.yaml
         env:
