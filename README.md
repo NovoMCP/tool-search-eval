@@ -43,6 +43,54 @@ Both classes point at a component this architecture does not have: an intent
 gate in front of retrieval, deciding instruction versus question. That is a
 classification a small model can do and an embedding cannot.
 
+## Tool gate: held-out result
+
+The engine's optional tool gate (`NOVO_TOOL_GATE`) is that missing component.
+It ran once, on 2027-01-01, on 72 questions kept out of this repository until
+the run was over.
+
+| | Gate off | Gate on | Release bar |
+|---|---|---|---|
+| No-tool cases that return no tool | 0 of 32 | **32 of 32** (100%) | 90% |
+| Expected tools found | 39 of 40 | **38 of 40** (95%) | 95% |
+| Real requests blocked | 0 of 40 | 1 of 40 | none set |
+
+The questions were written by Claude and reviewed line by line by Ari Harrison
+against the tool catalog before the run.
+
+It passed, but tool finding landed exactly on the bar: one more miss would have
+failed it. With 40 requests, each one is worth 2.5 points.
+
+The two misses:
+
+- `h-r-legal-q`, *"Can I work with this compound without a controlled substance
+  licence?"*, was blocked as out of scope. It should have reached
+  `check_compliance`. The one blocked request was a compliance question, which
+  is the worst kind to block. That is the main reason the gate stays off by
+  default.
+- `h-r-druglike`, *"Is this molecule drug-like enough to take forward?"*, got
+  past the gate, but search didn't return `get_molecule_profile`.
+  `calculate_properties` also returns drug-likeness scores, so you may judge
+  that expectation differently. The expectation and the score stand as they were
+  set before the run.
+
+The gate added 787 ms at the median and 1,036 ms at the 95th percentile, on a
+laptop. All 72 checks ran.
+
+Setup: Claude Haiku 5.5 for the gate, Cohere `embed-english-v3.0` at 1024
+dimensions for search, 69-tool catalog, engine commit `737a63e`. These scores
+use the stricter no-tool rule described under "Developing the tool gate", so
+they can't be compared directly with the table at the top.
+
+Claude wrote the questions in a session that hadn't seen the gate's code or prompt.
+`gate-held-out-cases.yaml` is the exact file that ran,
+draft header included, so its sha256 still matches the one in
+`results/2027-01-01-gate-held-out.json`, where it is named `questions.yaml`:
+`7f01e2c109100f2479d1c5bb5606b9a742b5897aac32e26b608b28087c335be2`.
+
+These questions are now public, so they can't serve as a held-out test again.
+Any change to the gate needs a new set.
+
 ## The protocol
 
 Written down before any result was seen, because a benchmark you can tune
@@ -139,7 +187,7 @@ still differ slightly, because model answers vary. In a fork, the manual
 `tool-gate development eval` workflow does the same with your own
 `ANTHROPIC_API_KEY` and `COHERE_API_KEY` repository secrets.
 
-The final test uses questions kept outside this repository until it has run:
+A final test uses questions kept outside this repository until it has run:
 
 ```bash
 python run_gate_eval.py --held-out /path/to/questions.yaml --out held-out-result.json

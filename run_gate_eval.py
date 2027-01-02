@@ -36,6 +36,7 @@ TOP_K = 10
 CONCURRENCY = 4
 SECONDS_BETWEEN_STARTS = 0.2  # stays under typical provider rate limits
 SEEN_FILES = ("eval-set.yaml", "gate-dev-cases.yaml")
+USED_HELD_OUT_FILES = ("gate-held-out-cases.yaml",)  # published after their single run
 RELEASE_BAR = {"no_tool_cases_passed": 0.90, "expected_tools_found": 0.95}
 MAX_NOT_RUN = 0.02  # above this share, the result doesn't describe the gate
 
@@ -172,7 +173,7 @@ def check_held_out(args):
         sys.exit(f"{args.out} already exists. The held-out set runs once.")
     here = Path(__file__).resolve().parent
     seen_ids, seen_queries = set(), set()
-    for name in SEEN_FILES:
+    for name in SEEN_FILES + USED_HELD_OUT_FILES:
         for case in yaml.safe_load(open(here / name))["cases"]:
             seen_ids.add(case["id"])
             seen_queries.add(" ".join(case["query"].lower().split()))

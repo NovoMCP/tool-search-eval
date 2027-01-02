@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027-01-01 — tool gate held-out result
+
+- One run on 72 unseen questions: 32 of 32 no-tool cases passed and 38 of 40
+  expected tools found, against a bar of 90% and 95%. One real request was blocked.
+- Questions in `gate-held-out-cases.yaml`, full result in
+  `results/2027-01-01-gate-held-out.json`.
+- `--held-out` now refuses these questions, because they have been published.
+
 ## 2027-01-01 — tool gate development eval
 
 - `run_gate_eval.py`, `gate-dev-cases.yaml` (39 cases) and a manual workflow for
