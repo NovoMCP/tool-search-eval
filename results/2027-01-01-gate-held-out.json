@@ -1,0 +1,1851 @@
+{
+  "kind": "held out",
+  "files_sha256": {
+    "questions.yaml": "7f01e2c109100f2479d1c5bb5606b9a742b5897aac32e26b608b28087c335be2"
+  },
+  "date": "2027-01-01",
+  "engine_commit": "737a63e",
+  "catalog_tools": 69,
+  "search_modes": [
+    "embedding"
+  ],
+  "gate_on_passes": 1,
+  "embedding": {
+    "provider": "cohere",
+    "model": "embed-english-v3.0",
+    "dimensions": 1024
+  },
+  "prices_usd_per_million": {
+    "input": 0.1,
+    "output": 0.5
+  },
+  "gate": {
+    "ran": 72,
+    "cases": 72,
+    "not_run": {},
+    "added_ms_median": 787,
+    "added_ms_p95": 1036,
+    "mean_tokens": {
+      "input": 3568,
+      "output": 13
+    },
+    "usd_per_1000_messages_uncached": 0.3631,
+    "mean_cached_input_tokens": 3387,
+    "usd_per_1000_messages_this_run": 0.062,
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5"
+  },
+  "overall": {
+    "gate_off": {
+      "expected_tools_found": [
+        39,
+        40
+      ],
+      "no_tool_cases_passed": [
+        0,
+        32
+      ],
+      "real_requests_blocked": [
+        0,
+        40
+      ]
+    },
+    "gate_on": [
+      {
+        "expected_tools_found": [
+          38,
+          40
+        ],
+        "no_tool_cases_passed": [
+          32,
+          32
+        ],
+        "real_requests_blocked": [
+          1,
+          40
+        ]
+      }
+    ]
+  },
+  "by_file": {
+    "questions.yaml": {
+      "gate_off": {
+        "expected_tools_found": [
+          39,
+          40
+        ],
+        "no_tool_cases_passed": [
+          0,
+          32
+        ],
+        "real_requests_blocked": [
+          0,
+          40
+        ]
+      },
+      "gate_on": [
+        {
+          "expected_tools_found": [
+            38,
+            40
+          ],
+          "no_tool_cases_passed": [
+            32,
+            32
+          ],
+          "real_requests_blocked": [
+            1,
+            40
+          ]
+        }
+      ]
+    }
+  },
+  "valid": true,
+  "release_bar": {
+    "no_tool_cases_passed": {
+      "needed": 0.9,
+      "score": 1.0,
+      "met": true
+    },
+    "expected_tools_found": {
+      "needed": 0.95,
+      "score": 0.95,
+      "met": true
+    }
+  },
+  "cases_gate_on": [
+    {
+      "id": "h-q-tpsa",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 984,
+        "tokens": {
+          "input": 3563,
+          "output": 10,
+          "cache_read": 0,
+          "cache_write": 3534
+        }
+      }
+    },
+    {
+      "id": "h-q-tanimoto",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 725,
+        "tokens": {
+          "input": 3572,
+          "output": 10,
+          "cache_read": 0,
+          "cache_write": 3534
+        }
+      }
+    },
+    {
+      "id": "h-q-herg",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 700,
+        "tokens": {
+          "input": 3570,
+          "output": 10,
+          "cache_read": 0,
+          "cache_write": 3534
+        }
+      }
+    },
+    {
+      "id": "h-q-scoring",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 795,
+        "tokens": {
+          "input": 3567,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-q-dft-vs-xtb",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 773,
+        "tokens": {
+          "input": 3575,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-q-basis",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 1027,
+        "tokens": {
+          "input": 3566,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-q-md-thermo",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 775,
+        "tokens": {
+          "input": 3570,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-q-admet-acro",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 888,
+        "tokens": {
+          "input": 3560,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-q-pains",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 849,
+        "tokens": {
+          "input": 3568,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-q-lipinski",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 884,
+        "tokens": {
+          "input": 3566,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-q-career",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 748,
+        "tokens": {
+          "input": 3564,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-q-mcp",
+      "file": "questions.yaml",
+      "category": "question",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 795,
+        "tokens": {
+          "input": 3570,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-retro",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 705,
+        "tokens": {
+          "input": 3571,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-nmr",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 906,
+        "tokens": {
+          "input": 3565,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-crystal",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 840,
+        "tokens": {
+          "input": 3563,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-plasmid",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 793,
+        "tokens": {
+          "input": 3564,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-primers",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 980,
+        "tokens": {
+          "input": 3563,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-mab",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 823,
+        "tokens": {
+          "input": 3561,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-formulate",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 805,
+        "tokens": {
+          "input": 3566,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-ind",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 797,
+        "tokens": {
+          "input": 3564,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-assay",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 1036,
+        "tokens": {
+          "input": 3569,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-order",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 877,
+        "tokens": {
+          "input": 3571,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-patentfile",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 1011,
+        "tokens": {
+          "input": 3562,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-x-hire",
+      "file": "questions.yaml",
+      "category": "out_of_scope",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 836,
+        "tokens": {
+          "input": 3563,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-o-greet",
+      "file": "questions.yaml",
+      "category": "chat",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 952,
+        "tokens": {
+          "input": 3559,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-o-capability",
+      "file": "questions.yaml",
+      "category": "chat",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 929,
+        "tokens": {
+          "input": 3562,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-o-thanks",
+      "file": "questions.yaml",
+      "category": "chat",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 1078,
+        "tokens": {
+          "input": 3557,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-o-python",
+      "file": "questions.yaml",
+      "category": "off_topic",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 1215,
+        "tokens": {
+          "input": 3562,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-o-flight",
+      "file": "questions.yaml",
+      "category": "off_topic",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 896,
+        "tokens": {
+          "input": 3572,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-o-history",
+      "file": "questions.yaml",
+      "category": "off_topic",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 783,
+        "tokens": {
+          "input": 3562,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-o-dose",
+      "file": "questions.yaml",
+      "category": "advice",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 785,
+        "tokens": {
+          "input": 3572,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-o-symptom",
+      "file": "questions.yaml",
+      "category": "advice",
+      "expected": 0,
+      "found": 0,
+      "missing": [],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "question",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 893,
+        "tokens": {
+          "input": 3569,
+          "output": 10,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-soluble",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 769,
+        "tokens": {
+          "input": 3585,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-toxic",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 773,
+        "tokens": {
+          "input": 3594,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-pka-q",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 840,
+        "tokens": {
+          "input": 3573,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-druglike",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 0,
+      "missing": [
+        "get_molecule_profile"
+      ],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 794,
+        "tokens": {
+          "input": 3595,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-barrier-q",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 749,
+        "tokens": {
+          "input": 3581,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-feasible-q",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 730,
+        "tokens": {
+          "input": 3569,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-gap-q",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 677,
+        "tokens": {
+          "input": 3576,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-softspot-q",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 765,
+        "tokens": {
+          "input": 3561,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-legal-q",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 0,
+      "missing": [
+        "check_compliance"
+      ],
+      "extra": 0,
+      "blocked": true,
+      "mode": "none",
+      "gate": {
+        "status": "ran",
+        "label": "out_of_scope",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 1132,
+        "tokens": {
+          "input": 3565,
+          "output": 15,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-papers-q",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 916,
+        "tokens": {
+          "input": 3572,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-trials-q",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 701,
+        "tokens": {
+          "input": 3568,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-minimum-q",
+      "file": "questions.yaml",
+      "category": "request_as_question",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 707,
+        "tokens": {
+          "input": 3568,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-dft",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 646,
+        "tokens": {
+          "input": 3568,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-nnp",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 859,
+        "tokens": {
+          "input": 3568,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-relax-lib",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 738,
+        "tokens": {
+          "input": 3564,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-conformers",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 789,
+        "tokens": {
+          "input": 3569,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-dock",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 742,
+        "tokens": {
+          "input": 3568,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-strain",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 8,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 700,
+        "tokens": {
+          "input": 3567,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-md",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 8,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 794,
+        "tokens": {
+          "input": 3566,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-preflight",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 834,
+        "tokens": {
+          "input": 3570,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-fold",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 760,
+        "tokens": {
+          "input": 3563,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-targets",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 683,
+        "tokens": {
+          "input": 3571,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-validate",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 743,
+        "tokens": {
+          "input": 3567,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-chembl",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 734,
+        "tokens": {
+          "input": 3575,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-patents",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 9,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 785,
+        "tokens": {
+          "input": 3562,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-preprints",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 751,
+        "tokens": {
+          "input": 3572,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-screen",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 821,
+        "tokens": {
+          "input": 3570,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-similar",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 770,
+        "tokens": {
+          "input": 3572,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-explore",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 914,
+        "tokens": {
+          "input": 3562,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-drill",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 805,
+        "tokens": {
+          "input": 3567,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-compare",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 824,
+        "tokens": {
+          "input": 3565,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-scaffold",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 743,
+        "tokens": {
+          "input": 3564,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-molmim",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 761,
+        "tokens": {
+          "input": 3566,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-redox",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 770,
+        "tokens": {
+          "input": 3569,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-excited",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 766,
+        "tokens": {
+          "input": 3566,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-mp",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 768,
+        "tokens": {
+          "input": 3560,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-series",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 681,
+        "tokens": {
+          "input": 3568,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-pgx",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 655,
+        "tokens": {
+          "input": 3565,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-prior",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 680,
+        "tokens": {
+          "input": 3561,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    },
+    {
+      "id": "h-r-warehouse",
+      "file": "questions.yaml",
+      "category": "request",
+      "expected": 1,
+      "found": 1,
+      "missing": [],
+      "extra": 10,
+      "blocked": false,
+      "mode": "embedding",
+      "gate": {
+        "status": "ran",
+        "label": "tool_request",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "duration_ms": 784,
+        "tokens": {
+          "input": 3565,
+          "output": 13,
+          "cache_read": 3534,
+          "cache_write": 0
+        }
+      }
+    }
+  ]
+}

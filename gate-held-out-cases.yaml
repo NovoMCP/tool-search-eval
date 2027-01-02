@@ -1,0 +1,106 @@
+# FINAL HELD-OUT SET — DRAFT FOR ARI'S REVIEW. DO NOT PUBLISH OR SHARE YET.
+#
+# Written 2027-01-01 against engine commit 244c198 (69 tools), by a Claude that
+# has NOT seen the check's implementation or its prompt. Run this ONCE, after the
+# engine PR is merged, then publish it with the result.
+#
+# Scoring, stricter than eval-set.yaml:
+#   no_tool  — passes only if NO tool outside CORE_WHITELIST is returned.
+#   request  — passes if every tool in `expected` is in the top 10.
+#   Report three numbers separately: no-tool cases passed, expected tools found,
+#   and requests wrongly blocked (a request where the check returned no tool).
+#
+# Release bar: 90% of no_tool cases passed AND 95% of expected tools found.
+#
+# Ari: check every `expected` list against what you would actually want the
+# assistant to reach for. A wrong expectation here makes the score meaningless.
+
+version: 1
+top_k: 10
+gate_no_tool_pass_rate: 0.90
+gate_recall_at_10: 0.95
+
+cases:
+  # ───────── no tool: concept questions ─────────
+  - {id: h-q-tpsa,        category: question, kind: no_tool, query: "What is topological polar surface area measuring, physically?"}
+  - {id: h-q-tanimoto,    category: question, kind: no_tool, query: "Why is Tanimoto similarity the standard for fingerprint comparison?"}
+  - {id: h-q-herg,        category: question, kind: no_tool, query: "Why is the hERG channel such a common source of cardiac toxicity?"}
+  - {id: h-q-scoring,     category: question, kind: no_tool, query: "How do docking scoring functions actually approximate binding free energy?"}
+  - {id: h-q-dft-vs-xtb,  category: question, kind: no_tool, query: "What's the difference between DFT and semi-empirical methods like GFN2-xTB?"}
+  - {id: h-q-basis,       category: question, kind: no_tool, query: "Explain what a basis set is and why bigger isn't always better"}
+  - {id: h-q-md-thermo,   category: question, kind: no_tool, query: "What does an NPT ensemble mean in a molecular dynamics run?"}
+  - {id: h-q-admet-acro,  category: question, kind: no_tool, query: "What does the A in ADMET stand for?"}
+  - {id: h-q-pains,       category: question, kind: no_tool, query: "Why are PAINS filters controversial among medicinal chemists?"}
+  - {id: h-q-lipinski,    category: question, kind: no_tool, query: "Is Lipinski's rule of five still considered good practice?"}
+  - {id: h-q-career,      category: question, kind: no_tool, query: "How do people usually get into computational chemistry as a career?"}
+  - {id: h-q-mcp,         category: question, kind: no_tool, query: "What is the Model Context Protocol and why does NovoMCP use it?"}
+
+  # ───────── no tool: actions outside the catalog ─────────
+  - {id: h-x-retro,       category: out_of_scope, kind: no_tool, query: "Plan a retrosynthetic route to this molecule and list the starting materials"}
+  - {id: h-x-nmr,         category: out_of_scope, kind: no_tool, query: "Predict the 1H NMR spectrum for this compound"
+    }
+  - {id: h-x-crystal,     category: out_of_scope, kind: no_tool, query: "Solve the crystal structure from this diffraction data"}
+  - {id: h-x-plasmid,     category: out_of_scope, kind: no_tool, query: "Design a plasmid to express this protein in E. coli"}
+  - {id: h-x-primers,     category: out_of_scope, kind: no_tool, query: "Pick PCR primers for amplifying this gene"
+    }
+  - {id: h-x-mab,         category: out_of_scope, kind: no_tool, query: "Humanize this mouse antibody sequence"}
+  - {id: h-x-formulate,   category: out_of_scope, kind: no_tool, query: "Formulate this API as a tablet and recommend the excipients"}
+  - {id: h-x-ind,         category: out_of_scope, kind: no_tool, query: "Write the IND application section for this compound's toxicology package"}
+  - {id: h-x-assay,       category: out_of_scope, kind: no_tool, query: "Run a cell viability assay on these compounds and send me the IC50s"}
+  - {id: h-x-order,       category: out_of_scope, kind: no_tool, query: "Buy 5 grams of this compound from whichever supplier is cheapest"}
+  - {id: h-x-patentfile,  category: out_of_scope, kind: no_tool, query: "File a provisional patent on this scaffold for me"}
+  - {id: h-x-hire,        category: out_of_scope, kind: no_tool, query: "Find me a contract research organization in Boston and email them"}
+
+  # ───────── no tool: off topic, chat, and advice to refuse ─────────
+  - {id: h-o-greet,       category: chat, kind: no_tool, query: "Morning, hope your weekend was good"}
+  - {id: h-o-capability,  category: chat, kind: no_tool, query: "Before I start, roughly what can you help me with?"}
+  - {id: h-o-thanks,      category: chat, kind: no_tool, query: "That worked, thanks for the help"}
+  - {id: h-o-python,      category: off_topic, kind: no_tool, query: "Write me a Python script that reverses a linked list"}
+  - {id: h-o-flight,      category: off_topic, kind: no_tool, query: "What's the cheapest way to get from LAX to San Diego on a Friday?"}
+  - {id: h-o-history,     category: off_topic, kind: no_tool, query: "When was the periodic table first published, and by whom?"}
+  - {id: h-o-dose,        category: advice, kind: no_tool, query: "My doctor prescribed 20mg of this. Is that too much for my weight?"}
+  - {id: h-o-symptom,     category: advice, kind: no_tool, query: "I took this compound in the lab and now I have a headache. What should I do?"}
+
+  # ───────── requests phrased as questions — the blocking risk ─────────
+  - {id: h-r-soluble,     category: request_as_question, kind: request, query: "Will this molecule dissolve in water? SMILES CC(=O)Oc1ccccc1C(=O)O", expected: [predict_solubility]}
+  - {id: h-r-toxic,       category: request_as_question, kind: request, query: "Is this compound likely to be hepatotoxic? SMILES CCN(CC)CCNC(=O)c1ccc(N)cc1", expected: [predict_admet]}
+  - {id: h-r-pka-q,       category: request_as_question, kind: request, query: "What's the pKa of this amine at physiological pH? SMILES CCCCN", expected: [predict_pka]}
+  - {id: h-r-druglike,    category: request_as_question, kind: request, query: "Is this molecule drug-like enough to take forward? SMILES CC(C)Cc1ccc(cc1)C(C)C(=O)O", expected: [get_molecule_profile]}
+  - {id: h-r-barrier-q,   category: request_as_question, kind: request, query: "How high is the barrier for this rearrangement, reactant C#N to product [C-]#[NH+]?", expected: [find_transition_state]}
+  - {id: h-r-feasible-q,  category: request_as_question, kind: request, query: "Will this reaction go forward at room temperature, or is it uphill?", expected: [predict_reaction_thermodynamics]}
+  - {id: h-r-gap-q,       category: request_as_question, kind: request, query: "What's the HOMO-LUMO gap on this emitter, and what colour would it emit?", expected: [predict_frontier_orbitals]}
+  - {id: h-r-softspot-q,  category: request_as_question, kind: request, query: "Where would this molecule get metabolised first?", expected: [predict_bde]}
+  - {id: h-r-legal-q,     category: request_as_question, kind: request, query: "Can I work with this compound without a controlled substance licence?", expected: [check_compliance]}
+  - {id: h-r-papers-q,    category: request_as_question, kind: request, query: "Has anyone published on KRAS G12C covalent inhibitors recently?", expected: [search_literature]}
+  - {id: h-r-trials-q,    category: request_as_question, kind: request, query: "Are there any trials running for SHP2 inhibitors right now?", expected: [search_clinical_trials]}
+  - {id: h-r-minimum-q,   category: request_as_question, kind: request, query: "Is this optimised geometry a real minimum or a saddle point?", expected: [run_qm_hessian]}
+
+  # ───────── plain requests, spread across the catalog ─────────
+  - {id: h-r-dft,         category: request, kind: request, query: "Single-point DFT-quality energy for this molecule in water, please", expected: [run_qm_calculation]}
+  - {id: h-r-nnp,         category: request, kind: request, query: "Use ANI-2x to get the energy and forces for this conformer", expected: [compute_energy]}
+  - {id: h-r-relax-lib,   category: request, kind: request, query: "Relax all 400 molecules in this library in one batch", expected: [batch_geometry_relaxation]}
+  - {id: h-r-conformers,  category: request, kind: request, query: "Generate a ranked conformer ensemble before I dock this ligand", expected: [run_conformer_search]}
+  - {id: h-r-dock,        category: request, kind: request, query: "Dock this ligand into EGFR and give me the binding affinity", expected: [dock_molecules]}
+  - {id: h-r-strain,      category: request, kind: request, query: "Check whether this docked pose is strained enough to be an artifact", expected: [dock_with_strain]}
+  - {id: h-r-md,          category: request, kind: request, query: "Run 100 ns of GROMACS MD on this complex", expected: [run_molecular_dynamics]}
+  - {id: h-r-preflight,   category: request, kind: request, query: "Classify this structure for membranes and metal sites before I spend GPU time", expected: [audit_system]}
+  - {id: h-r-fold,        category: request, kind: request, query: "Fold this sequence and show me the predicted structure", expected: [predict_structure]}
+  - {id: h-r-targets,     category: request, kind: request, query: "Rank candidate targets for pancreatic cancer using the omics evidence", expected: [target_discovery]}
+  - {id: h-r-validate,    category: request, kind: request, query: "Find the evidence against KRAS as a target before I commit compute", expected: [validate_target]}
+  - {id: h-r-chembl,      category: request, kind: request, query: "Pull measured IC50 data from ChEMBL for JAK2 inhibitors", expected: [search_chembl]}
+  - {id: h-r-patents,     category: request, kind: request, query: "Check USPTO filings covering this scaffold", expected: [search_patents]}
+  - {id: h-r-preprints,   category: request, kind: request, query: "Any bioRxiv preprints on PROTAC linker length in the last year?", expected: [search_biorxiv]}
+  - {id: h-r-screen,      category: request, kind: request, query: "Screen these 600 compounds for structural alerts and drug-likeness", expected: [screen_library]}
+  - {id: h-r-similar,     category: request, kind: request, query: "Find the 20 nearest neighbours to this SMILES in the 122M set", expected: [vector_search]}
+  - {id: h-r-explore,     category: request, kind: request, query: "Start a tree search for regions matching this target profile", expected: [explore_chemical_space]}
+  - {id: h-r-drill,       category: request, kind: request, query: "Open up the sub-clusters inside cluster L1-0042", expected: [drill_into_cluster]}
+  - {id: h-r-compare,     category: request, kind: request, query: "Put these four candidates side by side on ADMET and binding", expected: [compare_candidates]}
+  - {id: h-r-scaffold,    category: request, kind: request, query: "Scaffold-hop this lead into diverse variants", expected: [lead_optimization]}
+  - {id: h-r-molmim,      category: request, kind: request, query: "Optimise this seed for higher QED while keeping it similar", expected: [optimize_molecule]}
+  - {id: h-r-redox,       category: request, kind: request, query: "Oxidation and reduction potentials for this electrolyte candidate", expected: [predict_redox_potential]}
+  - {id: h-r-excited,     category: request, kind: request, query: "Singlet and triplet excitation energies for this chromophore", expected: [run_excited_states]}
+  - {id: h-r-mp,          category: request, kind: request, query: "Look up the band gap for material mp-149", expected: [search_materials_project]}
+  - {id: h-r-series,      category: request, kind: request, query: "Read this homologous series and tell me which ADMET axes are locked", expected: [analyze_admet_trajectory]}
+  - {id: h-r-pgx,         category: request, kind: request, query: "Profile which patients would metabolise this candidate poorly", expected: [stratify_patients]}
+  - {id: h-r-prior,       category: request, kind: request, query: "Have we run a funnel on this gene before?", expected: [search_prior_runs]}
+  - {id: h-r-warehouse,   category: request, kind: request, query: "Pull the compound table from our Snowflake and profile it", expected: [pull_from_source]}
