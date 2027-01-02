@@ -55,6 +55,9 @@ the run was over.
 | Expected tools found | 39 of 40 | **38 of 40** (95%) | 95% |
 | Real requests blocked | 0 of 40 | 1 of 40 | none set |
 
+The questions were written by Claude and reviewed line by line by Ari Harrison
+against the tool catalog before the run.
+
 It passed, but tool finding landed exactly on the bar: one more miss would have
 failed it. With 40 requests, each one is worth 2.5 points.
 
@@ -62,9 +65,16 @@ The two misses:
 
 - `h-r-legal-q`, *"Can I work with this compound without a controlled substance
   licence?"*, was blocked as out of scope. It should have reached
-  `check_compliance`.
+  `check_compliance`. The one blocked request was a compliance question, which
+  is the worst kind to block. That is the main reason the gate stays off by
+  default.
 - `h-r-druglike`, *"Is this molecule drug-like enough to take forward?"*, got
   past the gate, but search didn't return `get_molecule_profile`.
+  `calculate_properties` also returns drug-likeness scores, so you may judge
+  that expectation differently. If you accept either tool, recall would be 39 of
+  40, provided search returned `calculate_properties`. The result file can't
+  confirm that: it records how many tools came back, not which. The expectation
+  and the score stand as they were set before the run.
 
 The gate added 787 ms at the median and 1,036 ms at the 95th percentile, on a
 laptop. All 72 checks ran.
@@ -74,8 +84,8 @@ dimensions for search, 69-tool catalog, engine commit `737a63e`. These scores
 use the stricter no-tool rule described under "Developing the tool gate", so
 they can't be compared directly with the table at the top.
 
-Claude wrote the questions and expected tools, in a session that hadn't seen the
-gate's code or prompt. `gate-held-out-cases.yaml` is the exact file that ran,
+Claude wrote the questions in a session that hadn't seen the gate's code or prompt.
+`gate-held-out-cases.yaml` is the exact file that ran,
 draft header included, so its sha256 still matches the one in
 `results/2027-01-01-gate-held-out.json`, where it is named `questions.yaml`:
 `7f01e2c109100f2479d1c5bb5606b9a742b5897aac32e26b608b28087c335be2`.
