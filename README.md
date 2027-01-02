@@ -71,10 +71,8 @@ The two misses:
 - `h-r-druglike`, *"Is this molecule drug-like enough to take forward?"*, got
   past the gate, but search didn't return `get_molecule_profile`.
   `calculate_properties` also returns drug-likeness scores, so you may judge
-  that expectation differently. If you accept either tool, recall would be 39 of
-  40, provided search returned `calculate_properties`. The result file can't
-  confirm that: it records how many tools came back, not which. The expectation
-  and the score stand as they were set before the run.
+  that expectation differently. The expectation and the score stand as they were
+  set before the run.
 
 The gate added 787 ms at the median and 1,036 ms at the 95th percentile, on a
 laptop. All 72 checks ran.
